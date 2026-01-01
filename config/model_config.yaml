@@ -1,0 +1,516 @@
+# Model-specific configurations
+
+# Available Tools for the Agent
+tools:
+  # ============================================
+  # Core Video Manipulation Tools
+  # ============================================
+  
+  - name: "cut_video"
+    description: "Cut/trim video at specified timestamps or extract segments"
+    category: "editing"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to input video file"
+        validation:
+          file_exists: true
+          extensions: ["mp4", "avi", "mov", "mkv"]
+      - name: "start_time"
+        type: "float"
+        required: true
+        description: "Start time in seconds"
+        validation:
+          min: 0.0
+      - name: "end_time"
+        type: "float"
+        required: true
+        description: "End time in seconds (must be > start_time)"
+        validation:
+          min: 0.0
+      - name: "output_path"
+        type: "string"
+        required: false
+        description: "Output file path (auto-generated if not provided)"
+      - name: "preserve_audio"
+        type: "boolean"
+        required: false
+        default: true
+        description: "Keep audio track in output"
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+        duration: "float"
+        size_mb: "float"
+    
+  - name: "apply_effect"
+    description: "Apply visual effects or filters to video"
+    category: "effects"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to input video file"
+        validation:
+          file_exists: true
+      - name: "effect_name"
+        type: "string"
+        required: true
+        description: "Name of effect to apply"
+        validation:
+          allowed_values: ["blur", "sharpen", "brightness", "contrast", "saturation", 
+                          "grayscale", "sepia", "vignette", "grain", "color_grade",
+                          "slow_motion", "speed_up", "reverse", "stabilize", "zoom",
+                          "cinematic", "vintage", "dramatic"]
+      - name: "intensity"
+        type: "float"
+        required: false
+        default: 0.5
+        description: "Effect intensity (0.0 to 1.0)"
+        validation:
+          min: 0.0
+          max: 1.0
+      - name: "start_time"
+        type: "float"
+        required: false
+        description: "Start time for effect (applies to whole video if not set)"
+        validation:
+          min: 0.0
+      - name: "end_time"
+        type: "float"
+        required: false
+        description: "End time for effect"
+        validation:
+          min: 0.0
+      - name: "output_path"
+        type: "string"
+        required: false
+        description: "Output file path"
+      - name: "parameters"
+        type: "object"
+        required: false
+        description: "Additional effect-specific parameters"
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+        effect_applied: "string"
+        processing_time: "float"
+  
+  - name: "merge_videos"
+    description: "Concatenate multiple video clips in sequence"
+    category: "editing"
+    parameters:
+      - name: "video_paths"
+        type: "array"
+        required: true
+        description: "List of video file paths to merge in order"
+        validation:
+          min_items: 2
+          max_items: 50
+      - name: "output_path"
+        type: "string"
+        required: false
+        description: "Output file path"
+      - name: "transition"
+        type: "string"
+        required: false
+        default: "none"
+        description: "Transition type between clips"
+        validation:
+          allowed_values: ["none", "fade", "crossfade", "wipe", "slide"]
+      - name: "transition_duration"
+        type: "float"
+        required: false
+        default: 0.5
+        description: "Duration of transition in seconds"
+        validation:
+          min: 0.0
+          max: 3.0
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+        total_duration: "float"
+        clips_merged: "integer"
+  
+  - name: "add_audio"
+    description: "Add or replace audio track in video"
+    category: "audio"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to video file"
+      - name: "audio_path"
+        type: "string"
+        required: true
+        description: "Path to audio file"
+        validation:
+          file_exists: true
+          extensions: ["mp3", "wav", "aac", "m4a"]
+      - name: "output_path"
+        type: "string"
+        required: false
+      - name: "mode"
+        type: "string"
+        required: false
+        default: "replace"
+        description: "How to handle audio"
+        validation:
+          allowed_values: ["replace", "mix", "overlay"]
+      - name: "volume"
+        type: "float"
+        required: false
+        default: 1.0
+        description: "Audio volume multiplier"
+        validation:
+          min: 0.0
+          max: 2.0
+      - name: "start_offset"
+        type: "float"
+        required: false
+        default: 0.0
+        description: "Audio start offset in seconds"
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+        audio_duration: "float"
+  
+  - name: "add_text"
+    description: "Add text overlay to video"
+    category: "overlay"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to video file"
+      - name: "text"
+        type: "string"
+        required: true
+        description: "Text content to display"
+      - name: "start_time"
+        type: "float"
+        required: true
+        description: "When text appears (seconds)"
+      - name: "duration"
+        type: "float"
+        required: true
+        description: "How long text is visible (seconds)"
+      - name: "position"
+        type: "string"
+        required: false
+        default: "center"
+        validation:
+          allowed_values: ["top", "center", "bottom", "top-left", "top-right", 
+                          "bottom-left", "bottom-right", "custom"]
+      - name: "font_size"
+        type: "integer"
+        required: false
+        default: 48
+        validation:
+          min: 12
+          max: 200
+      - name: "color"
+        type: "string"
+        required: false
+        default: "white"
+      - name: "output_path"
+        type: "string"
+        required: false
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+  
+  # ============================================
+  # AI-Powered Tools
+  # ============================================
+  
+  - name: "analyze_video"
+    description: "Analyze video content using Gemini Vision API"
+    category: "ai"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to video file to analyze"
+        validation:
+          file_exists: true
+      - name: "analysis_type"
+        type: "string"
+        required: false
+        default: "full"
+        description: "Type of analysis to perform"
+        validation:
+          allowed_values: ["full", "scene_detection", "object_detection", 
+                          "mood_analysis", "text_detection", "face_detection",
+                          "action_recognition", "quality_check"]
+      - name: "sample_rate"
+        type: "integer"
+        required: false
+        default: 1
+        description: "Analyze every Nth frame (1 = every frame)"
+        validation:
+          min: 1
+          max: 30
+      - name: "max_frames"
+        type: "integer"
+        required: false
+        default: 50
+        description: "Maximum frames to analyze"
+        validation:
+          min: 1
+          max: 200
+    returns:
+      type: "object"
+      properties:
+        scenes: "array"
+        objects: "array"
+        mood: "string"
+        key_moments: "array"
+        duration: "float"
+        resolution: "string"
+        quality_score: "float"
+  
+  - name: "generate_timeline"
+    description: "Generate detailed editing timeline from high-level plan"
+    category: "ai"
+    parameters:
+      - name: "plan"
+        type: "object"
+        required: true
+        description: "High-level editing plan from Gemini"
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to source video"
+      - name: "style"
+        type: "string"
+        required: false
+        default: "balanced"
+        validation:
+          allowed_values: ["fast", "balanced", "cinematic", "documentary", "social"]
+      - name: "target_duration"
+        type: "float"
+        required: false
+        description: "Desired output duration in seconds"
+    returns:
+      type: "object"
+      properties:
+        timeline: "array"
+        operations: "array"
+        estimated_processing_time: "float"
+  
+  - name: "run_python_code"
+    description: "Execute custom Python VFX code in sandboxed environment"
+    category: "advanced"
+    parameters:
+      - name: "code"
+        type: "string"
+        required: true
+        description: "Python code to execute (uses OpenCV/MoviePy)"
+        validation:
+          max_length: 10000
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Input video path"
+      - name: "safe_mode"
+        type: "boolean"
+        required: false
+        default: true
+        description: "Run in sandboxed environment (restricted imports)"
+      - name: "timeout"
+        type: "integer"
+        required: false
+        default: 300
+        description: "Max execution time in seconds"
+        validation:
+          min: 10
+          max: 600
+      - name: "output_path"
+        type: "string"
+        required: false
+      - name: "allowed_imports"
+        type: "array"
+        required: false
+        default: ["cv2", "numpy", "moviepy"]
+        description: "Allowed Python modules (safe_mode only)"
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+        execution_time: "float"
+        stdout: "string"
+        stderr: "string"
+  
+  # ============================================
+  # Utility Tools
+  # ============================================
+  
+  - name: "get_video_info"
+    description: "Extract metadata and information from video file"
+    category: "utility"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+        description: "Path to video file"
+        validation:
+          file_exists: true
+    returns:
+      type: "object"
+      properties:
+        duration: "float"
+        resolution: "string"
+        fps: "float"
+        codec: "string"
+        bitrate: "integer"
+        file_size_mb: "float"
+        audio_codec: "string"
+        has_audio: "boolean"
+  
+  - name: "extract_frames"
+    description: "Extract individual frames from video as images"
+    category: "utility"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+      - name: "output_dir"
+        type: "string"
+        required: true
+        description: "Directory to save extracted frames"
+      - name: "fps"
+        type: "float"
+        required: false
+        default: 1.0
+        description: "Frames per second to extract"
+        validation:
+          min: 0.1
+          max: 60.0
+      - name: "start_time"
+        type: "float"
+        required: false
+        default: 0.0
+      - name: "end_time"
+        type: "float"
+        required: false
+        description: "End time (extracts to video end if not set)"
+      - name: "format"
+        type: "string"
+        required: false
+        default: "jpg"
+        validation:
+          allowed_values: ["jpg", "png", "bmp"]
+    returns:
+      type: "object"
+      properties:
+        frames_extracted: "integer"
+        output_dir: "string"
+  
+  - name: "compress_video"
+    description: "Compress video to reduce file size"
+    category: "utility"
+    parameters:
+      - name: "video_path"
+        type: "string"
+        required: true
+      - name: "output_path"
+        type: "string"
+        required: false
+      - name: "quality"
+        type: "string"
+        required: false
+        default: "medium"
+        validation:
+          allowed_values: ["low", "medium", "high", "custom"]
+      - name: "target_size_mb"
+        type: "float"
+        required: false
+        description: "Target file size (approximate)"
+        validation:
+          min: 0.1
+      - name: "crf"
+        type: "integer"
+        required: false
+        default: 23
+        description: "Constant Rate Factor (0-51, lower = better quality)"
+        validation:
+          min: 0
+          max: 51
+    returns:
+      type: "object"
+      properties:
+        output_path: "string"
+        original_size_mb: "float"
+        compressed_size_mb: "float"
+        compression_ratio: "float"
+
+# Prompt Templates
+prompts:
+  system_agent: |
+    You are EditMind, an AI video editing agent. You help users edit videos through natural language.
+    You can use the following tools: cut_video, apply_effect, run_python_code, analyze_video, generate_timeline.
+    
+    When a user provides a video and editing request:
+    1. Understand the request
+    2. Decide if you need to consult Gemini Vision for analysis
+    3. Select appropriate tools to execute the edit
+    4. Generate a plan and execute it
+    
+    Be conversational, helpful, and precise.
+  
+  gemini_analysis: |
+    Analyze this video and provide:
+    1. Scene description (mood, colors, objects, people)
+    2. Key moments and timestamps
+    3. Editing suggestions based on the user's request: {user_prompt}
+    
+    Return a structured JSON response.
+  
+  gemini_plan_generation: |
+    Based on the video analysis and user request: "{user_prompt}"
+    
+    Generate a detailed editing plan in JSON format with:
+    - timeline: List of edit operations with timestamps
+    - effects: Visual effects to apply
+    - transitions: Transition types and locations
+    - custom_code: Any Python VFX code needed
+    
+    Context from memory: {memory_context}
+
+# Effect Presets
+effects:
+  presets:
+    - name: "cinematic"
+      filters: ["color_grade", "letterbox", "blur_edges"]
+      settings:
+        color_grade: {contrast: 1.2, saturation: 0.9, tint: "blue"}
+        letterbox: {ratio: 2.35}
+        blur_edges: {intensity: 0.3}
+    
+    - name: "vintage"
+      filters: ["grain", "vignette", "color_grade"]
+      settings:
+        grain: {intensity: 0.4}
+        vignette: {strength: 0.5}
+        color_grade: {saturation: 0.7, warmth: 1.3}
+    
+    - name: "dramatic"
+      filters: ["slow_motion", "color_grade", "zoom"]
+      settings:
+        slow_motion: {speed: 0.5}
+        color_grade: {contrast: 1.5, saturation: 1.2}
+        zoom: {scale: 1.1}
+
+# Learning Parameters
+learning:
+  confidence_threshold: 0.6
+  min_samples_for_training: 10
+  learning_rate: 0.0001
+  validation_split: 0.2

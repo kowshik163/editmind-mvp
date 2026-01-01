@@ -1,0 +1,44 @@
+# Core Dependencies
+pyyaml>=6.0.1
+python-dotenv>=1.0.0
+
+# AI/ML Libraries
+google-generativeai>=0.3.0
+sentence-transformers>=2.2.0
+torch>=2.0.0
+transformers>=4.30.0
+accelerate>=0.20.0  # For efficient model loading
+safetensors>=0.3.0  # For safe model storage
+huggingface-hub>=0.16.0  # For model downloads
+sentencepiece>=0.1.99  # For certain tokenizers
+
+# Video Processing
+opencv-python>=4.8.0
+moviepy>=1.0.3
+ffmpeg-python>=0.2.0
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.9
+
+# Audio Processing
+pydub>=0.25.1
+librosa>=0.10.0
+soundfile>=0.12.0  # Audio file I/O
+
+# Data & Storage
+numpy>=1.24.0
+pillow>=10.0.0
+chromadb>=0.4.0
+scipy>=1.10.0  # For scientific computing
+
+# Configuration
+omegaconf>=2.3.0
+
+# Utilities
+tqdm>=4.65.0
+requests>=2.31.0
+schedule>=1.2.0
+
+# Development
+pytest>=7.4.0
+black>=23.7.0
+flake8>=6.1.0

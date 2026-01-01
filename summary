@@ -1,0 +1,31 @@
+In this architecture, the Main AI (The Student) acts as the conductor. It doesn't just run a script; it decides which tools to use. Gemini (The Teacher/Vision) acts as the heavy-lifting perception engine and planner.
+
+1. The Core Components
+The Brain (Main AI / Agent): A local LLM (e.g., Llama-3-8B-Instruct). It handles user conversation, tool selection, and code execution. It starts by relying heavily on Gemini but learns to predict plans itself over time.
+
+The Vision & Planner (Gemini API): Analyzes video content and generates high-level editing plans + Python VFX code. It maintains a Persistent Context (Memory) of all previous successful edits to "learn" the user's style.
+
+The Hands (Execution Engine): The reused EffectGenerator and TimelineGenerator that actually modify the pixels.
+
+2. The Workflow
+Ingestion: User uploads media + Prompt.
+
+Memory Retrieval: The system fetches relevant past "Prompt -> Plan" pairs from the Gemini Memory Bank (JSON/Vector Store).
+
+Agent Action (Consult Gemini): The Main AI sends the Media + User Prompt + Memory Context to Gemini.
+
+Gemini Analysis & Planning:
+
+Gemini analyzes the video (Scene, Mood, Objects).
+
+Gemini generates a JSON Editing Plan and Python Code for custom VFX.
+
+Gemini adapts based on the "Memory" (e.g., "User usually likes fast cuts").
+
+Agent Execution: The Main AI parses the plan and calls the necessary tools (cut_video, apply_effect, run_python_code).
+
+Learning (Self-Training):
+
+Memory Update: The successful plan is added to Gemini's Memory Bank.
+
+Student Training: The input (Video+Prompt) and output (Plan) are saved as a training dataset to fine-tune the Main AI (Distillation), eventually allowing it to perform simple edits without calling Gemini.

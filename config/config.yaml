@@ -1,0 +1,82 @@
+# EditMind MVP Configuration
+
+# Application Settings
+app:
+  name: "EditMind MVP"
+  version: "0.1.0"
+  debug: true
+  log_level: "INFO"
+
+# Gemini API Configuration
+gemini:
+  api_key_env: "GEMINI_API_KEY"
+  model: "gemini-2.0-flash-exp"
+  vision_model: "gemini-2.0-flash-exp"
+  temperature: 0.7
+  max_tokens: 8192
+  timeout: 60
+
+# Local LLM Configuration (Main Agent/Brain)
+local_llm:
+  model_name: "llama-3-8b-instruct"
+  model_path: "./models/llama-3-8b-instruct"
+  use_gpu: true
+  context_length: 4096
+  temperature: 0.6
+  max_tokens: 2048
+
+# Memory System
+memory:
+  vector_store_path: "./data/memory_bank/vector_store.db"
+  embeddings_model: "sentence-transformers/all-MiniLM-L6-v2"
+  similarity_threshold: 0.75
+  max_memories: 100
+  enable_memory: true
+
+# Training/Distillation
+training:
+  enabled: true
+  data_path: "./data/training"
+  model_save_path: "./models/student"
+  save_successful_edits: true
+  min_confidence_to_save: 0.8
+  min_samples: 20
+  auto_train: true
+  train_interval_hours: 24
+  batch_size: 4
+  learning_rate: 5e-5
+  
+  # Local Model Settings
+  vision_model: "Salesforce/blip2-opt-2.7b"  # Vision-language model (or blip-base for lighter)
+  audio_model: "openai/whisper-base"  # Audio transcription (or whisper-tiny)
+  clip_model: "openai/clip-vit-base-patch32"  # Visual embeddings
+  planner_model: "microsoft/phi-2"  # Local LLM for plan generation (2.7B params, efficient)
+  
+  # Student Model Usage
+  use_student_for_analysis: true
+  student_confidence_threshold: 0.7
+  always_use_teacher: false
+
+# Video Processing
+video:
+  temp_dir: "./temp"
+  output_dir: "./output"
+  max_file_size_mb: 500
+  supported_formats: ["mp4", "avi", "mov", "mkv"]
+  default_fps: 30
+  default_codec: "libx264"
+
+# Agent Behavior
+agent:
+  max_iterations: 10
+  gemini_threshold: 0.6  # When to consult Gemini vs local
+  enable_learning: true
+  fallback_to_gemini: true
+
+# Paths
+paths:
+  models: "./models"
+  data: "./data"
+  logs: "./logs"
+  temp: "./temp"
+  output: "./output"
